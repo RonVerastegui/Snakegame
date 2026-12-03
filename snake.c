@@ -9,8 +9,20 @@
 
 #define PIT_HEIGHT 20 //Rows inside the border
 #define PIT_WIDTH 40 //Columns inside the border 
+#define SNAKE_MAXL 100 // snake maximum length
 
+//have the position inside the pit
+//x is for column and y is for the row
+struct position{
+    int x;
+    int y;
+};
 WINDOW *pit; //A window that will hold the the snake pit 
+
+struct position snake[SNAKE_MAXL];
+int snake_length = 3; // How snake normally start is with 3ish pieces which would give in the beginning
+
+
 
 //this function is to simply create start of the screen
 void init_screen(){
@@ -27,8 +39,7 @@ void drawborder(){
 
     pit = newwin(PIT_HEIGHT + 2, PIT_WIDTH + 2, start_y, start_x); // creates the window
 
-    //Now we need to assemble the four corners
-    //Found out about ACS through curses library
+    //much cleaner boreder does the pit justice
     mvwaddch(pit, 0, 0, ACS_ULCORNER);  //upper left
     mvwaddch(pit, 0, PIT_WIDTH + 1, ACS_URCORNER); //Upper right
     mvwaddch(pit, PIT_HEIGHT + 1, 0, ACS_LLCORNER);   //Lower left
@@ -49,6 +60,30 @@ void drawborder(){
     wrefresh(pit);
 
 }
+void in_snake(){
+    for(int i =0; i < snake_length; i++){
+
+        snake[i].x = PIT_WIDTH / 2 - i;
+        snake[i].y = PIT_HEIGHT /2;
+    }
+
+
+}
+
+void draw_snake(){
+    for(int i = 0; i < snake_length; i++){
+        if(i ==0){
+            mvwaddch(pit, snake[i].y, snake[i].x, '0'); //The head
+        }
+        else{
+            mvwaddch(pit, snake[i].y, snake[i].x, 'o');//the body
+        }
+
+
+    }
+
+    wrefresh(pit);
+}
 
 void end_screen(){
     delwin(pit); 
@@ -68,6 +103,9 @@ int main(){
 
     refresh();
     drawborder();
+    in_snake();
+    draw_snake(); //displaying the snake
+
     while((ch = getch()) != 'q'){
 
     }
