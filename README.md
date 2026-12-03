@@ -1,6 +1,6 @@
 SNAKE GAME(Slither.io Solo)
 
-This snake gmae is written within the terminal using C language using the ncurses library.
+This snake game is written within the terminal using C language using the ncurses library.
 
 Authors: Ronny Verastegui and Jamir Freeman
 
@@ -21,5 +21,5 @@ How the game works
 
 ROLES:
 - Ronny Verastegui:Screen setup, pit border,Main game loop, and cleanup
-- Jamir Snake setup and drawing, self-colision, food placement
+- Jamir Snake setup and drawing, self-collision, food placement
 
