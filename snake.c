@@ -3,6 +3,7 @@
 #include <unistd.h>
 #include <ncurses.h>
 #include <stdlib.h>
+#include <time.h>
 
 //snake.c 
 
@@ -11,6 +12,7 @@
 #define PIT_HEIGHT 20 //Rows inside the border
 #define PIT_WIDTH 40 //Columns inside the border 
 #define SNAKE_MAXL 100 // snake maximum length
+#define WIN_LENGTH (PIT_HEIGHT + PIT_WIDTH + 2) //Half the perimeter of the border
 
 //Have the position inside the pit
 typedef struct position{
@@ -64,6 +66,18 @@ void drawborder(){
 
     wrefresh(pit);
 
+}
+
+//Check if the head of the snake touches its own body
+int self_collision(){
+    for(int i = 1; i < snake_length; i++){
+        if(snake[0].x == snake[i].x &&
+           snake[0].y == snake[i].y){
+            return 1;
+        }
+    }
+
+    return 0;
 }
 
 void in_snake(){
@@ -120,8 +134,17 @@ int main(){
 
     int ch; //this holds the key the user pressed
 
-    init_screen();// calls the function 
+    init_screen();// calls the function
 
+    //Generate different random food positions each game
+    srand(time(NULL));
+
+    //Make sure the terminal is large enough for the game
+    if(LINES < PIT_HEIGHT + 6 || COLS < PIT_WIDTH + 2){
+        endwin();
+        printf("Enlarge the terminal and try again.\n");
+        return 1;
+    }
 
     mvprintw(0,0,"Sliter.io Solo - press q to quit"); //show up on the top game name and how to leave simply stuff
     //We are gonna have this enable so when the user is bored they simply can press q to leave
@@ -162,6 +185,8 @@ int main(){
             direction.y = 1;
         }
 
+        Position tail = snake[snake_length - 1];
+
         //Erase the last segment of the snake
         mvwaddch(pit, snake[snake_length - 1].y,
                 snake[snake_length - 1].x, ' ');
@@ -181,10 +206,27 @@ int main(){
             break;
         }
 
+        //End the game if the snake hits its own body
+        if(self_collision()){
+            break;
+        }
+
         //Check if the snake has eaten the food
         //Increase the score and generate new food
         if(snake[0].x == food.x && snake[0].y == food.y){
             score++;
+
+            //Increase the length of the snake without exceeding the maximum
+            if(snake_length < SNAKE_MAXL){
+                snake[snake_length] = tail;
+                snake_length++;
+            }
+
+            //End the game when the snake reaches the winning length
+            if(snake_length == WIN_LENGTH){
+                break;
+            }
+
             generate_food();
         }
 
@@ -202,5 +244,15 @@ int main(){
     }
 
     end_screen();
+
+    //Display whether the player won or lost
+    if(snake_length == WIN_LENGTH){
+        printf("You Win!\n");
+    }
+    else if(ch != 'q'){
+        printf("Game Over!\n");
+    }
+    printf("Final Score: %d\n", score);
+
     return 0;
 }
